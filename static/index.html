@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giftora — Spin. Wish. Surprise.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <!-- Fairy lights (bulbs will be added by JavaScript) -->
+  <div class="lights" id="lights" aria-hidden="true"></div>
+
+  <!-- Gold ribbons on two corners -->
+  <div class="ribbon ribbon-top-left" aria-hidden="true"></div>
+  <div class="ribbon ribbon-bottom-right" aria-hidden="true"></div>
+
+  <!-- Floating gifts and stars -->
+  <div aria-hidden="true">
+    <span class="floater f1">🎁</span>
+    <span class="floater f2">⭐</span>
+    <span class="floater f3">🎀</span>
+    <span class="floater f4">🎁</span>
+    <span class="floater f5">✨</span>
+  </div>
+
+  <!-- Snow (snowflakes will be added by JavaScript) -->
+  <div id="snow" aria-hidden="true"></div>
+
+      <main class="card">
+    <div class="bow" aria-hidden="true">
+      <span class="loop loop-left"></span>
+      <span class="loop loop-right"></span>
+      <span class="knot"></span>
+    </div>
+
+    <!-- SCREEN 1: Welcome -->
+    <section class="screen active" id="screen-welcome">
+      <h1>Giftora</h1>
+      <p class="tagline">Spin · Wish · Surprise</p>
+      <p class="intro">
+        The magical gift exchange for family &amp; friends.
+        Add your wishes, spin the wheel, and discover who you're gifting this year!
+      </p>
+      <button class="btn" type="button" data-go="screen-create">Let's Begin 🎁</button>
+      <button class="link-btn" type="button" id="continue-btn" hidden>Open my group →</button>
+    </section>
+
+        <!-- SCREEN 2: Create a group -->
+    <section class="screen" id="screen-create">
+      <button class="back" type="button" data-go="screen-welcome">← Back</button>
+      <h2>Start a Gift Exchange</h2>
+
+      <form id="create-form" class="form">
+        <label>Group name
+          <input name="name" required minlength="2" maxlength="100" placeholder="Family Santa 2026">
+        </label>
+        <label>Budget per gift (₹)
+          <input name="budget" type="number" required min="1" max="100000" placeholder="1000">
+        </label>
+        <label>Your name
+          <input name="my_name" required maxlength="50" placeholder="Rashi">
+        </label>
+                <label>Your delivery address
+          <textarea name="address" required maxlength="500" rows="3" placeholder="House no, street, city, PIN"></textarea>
+        </label>
+        <p class="error" id="create-error"></p>
+        <button class="btn" type="submit">Create Group 🎄</button>
+      </form>
+    </section>
+
+    <!-- SCREEN 3: Group created -->
+    <section class="screen" id="screen-created">
+      <h2>Your group is ready! 🎉</h2>
+
+      <p class="hint">Send this invite link to everyone in <strong id="created-name"></strong>:</p>
+      <div class="link-box">
+        <input id="invite-link" readonly>
+        <button class="copy-btn" type="button" data-copy="invite-link">Copy</button>
+      </div>
+
+      <p class="hint">Your personal link (keep it secret 🤫):</p>
+      <div class="link-box">
+        <input id="my-link" readonly>
+        <button class="copy-btn" type="button" data-copy="my-link">Copy</button>
+      </div>
+
+     <p class="hint">Admin code: <strong id="admin-code"></strong><br>Save it! You'll need it to draw names.</p>
+
+      <button class="btn spaced" type="button" id="created-home-btn">Go to my wishlist →</button>
+      <button class="link-btn" type="button" id="created-admin-btn">🔑 Open admin panel</button>
+    </section>
+
+    <!-- SCREEN 4: Join a group -->
+    <section class="screen" id="screen-join">
+      <h2>You're invited! 💌</h2>
+      <p class="hint">Join <strong id="join-group-name"></strong> · Budget ₹<strong id="join-budget"></strong></p>
+      <p class="hint">Already in: <span id="join-members"></span></p>
+
+      <form id="join-form" class="form spaced">
+        <label>Your name
+          <input name="name" required maxlength="50" placeholder="Rahul">
+        </label>
+        <label>Your delivery address
+          <textarea name="address" required maxlength="500" rows="3" placeholder="House no, street, city, PIN"></textarea>
+        </label>
+        <p class="error" id="join-error"></p>
+        <button class="btn" type="submit">Join the Fun 🎉</button>
+      </form>
+    </section>
+
+    <!-- SCREEN 5: My page -->
+    <section class="screen" id="screen-home">
+      <h2>Hi, <span id="home-name"></span>! 👋</h2>
+      <p class="hint"><strong id="home-group"></strong> · Budget ₹<strong id="home-budget"></strong></p>
+
+      <div class="status-box">
+        <p id="home-status"></p>
+        <button class="btn" type="button" id="go-spin" hidden>Spin the wheel 🎡</button>
+      </div>
+
+      <h3>My wishlist (<span id="wish-count">0</span>/3)</h3>
+      <ul class="wish-list" id="wish-list"></ul>
+
+      <form id="wish-form" class="form wish-form">
+        <input name="title" required minlength="2" maxlength="150" placeholder="Gift name, e.g. Teddy bear" aria-label="Gift name">
+        <input name="link" type="url" maxlength="500" placeholder="Amazon / Flipkart link (optional)" aria-label="Link">
+        <input name="price" type="number" required min="1" placeholder="Price ₹" aria-label="Price">
+        <p class="error" id="wish-error"></p>
+        <button class="btn" type="submit">Add Wish ✨</button>
+      </form>
+
+      <p class="hint">Your personal link (save it to come back):</p>
+      <div class="link-box">
+        <input id="home-link" readonly>
+        <button class="copy-btn" type="button" data-copy="home-link">Copy</button>
+      </div>
+        <button class="link-btn" type="button" id="home-admin-btn" hidden>🔑 Admin panel</button>
+    </section>
+
+       <!-- SCREEN 6: The wheel -->
+    <section class="screen" id="screen-wheel">
+      <h2>Spin to find your person!</h2>
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="320" height="320"></canvas>
+      </div>
+      <p class="error" id="spin-error"></p>
+      <button class="btn" type="button" id="spin-btn">SPIN! 🎡</button>
+    </section>
+
+    <!-- SCREEN 7: Reveal -->
+    <section class="screen" id="screen-reveal">
+      <button class="back" type="button" id="reveal-back">← My page</button>
+      <p class="tagline">You're gifting…</p>
+      <h1 class="reveal-name" id="reveal-name"></h1>
+
+      <h3>📍 Deliver to</h3>
+      <p class="address" id="reveal-address"></p>
+
+      <h3>🎁 Their wishes</h3>
+      <ul class="wish-list" id="reveal-wishes"></ul>
+
+      <button class="btn spaced" type="button" id="gift-sent-btn">I've sent the gift 🎁</button>
+    </section>
+
+   <!-- SCREEN 8: Admin login -->   
+    <section class="screen" id="screen-admin-login">
+      <h2>Admin Panel 🔑</h2>
+      <form id="admin-login-form" class="form">
+        <label>Admin code
+          <input name="code" required placeholder="The admin code you saved">
+        </label>
+        <p class="error" id="admin-login-error"></p>
+        <button class="btn" type="submit">Open Panel</button>
+      </form>
+    </section>
+
+    <!-- SCREEN 9: Admin panel -->
+    <section class="screen" id="screen-admin">
+      <h2>Admin Panel 🔑</h2>
+      <p class="hint"><strong id="admin-group-name"></strong> · Budget ₹<strong id="admin-budget"></strong></p>
+
+      <h3>Invite link</h3>
+      <div class="link-box">
+        <input id="admin-invite-link" readonly>
+        <button class="copy-btn" type="button" data-copy="admin-invite-link">Copy</button>
+      </div>
+
+      <div class="status-box">
+        <p id="admin-status"></p>
+        <button class="btn" type="button" id="draw-btn">Draw Names 🎲</button>
+      </div>
+      <p class="error" id="admin-error"></p>
+
+      <h3>Members (<span id="admin-count">0</span>)</h3>
+      <ul class="wish-list" id="admin-members"></ul>
+
+      <button class="link-btn" type="button" id="admin-refresh">↻ Refresh</button>
+    </section>
+  </main>
+
+  <script src="/static/script.js"></script>
+</body>
+</html> 
